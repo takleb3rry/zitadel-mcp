@@ -210,7 +210,7 @@ const setHostedLoginTranslationHandler: ToolHandler = async (params, ctx) => {
   const { locale, translations, level } = z
     .object({
       locale: z.string().min(2).max(35),
-      translations: z.record(z.unknown()).refine((t) => Object.keys(t).length > 0, 'translations must not be empty'),
+      translations: z.record(z.string(), z.unknown()).refine((t) => Object.keys(t).length > 0, 'translations must not be empty'),
       level: z.enum(['organization', 'instance']).default('organization'),
     })
     .parse(params);
