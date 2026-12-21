@@ -17,6 +17,9 @@ All notable changes to `zitadel-mcp-server` are documented here. Format loosely 
     level's own overrides first and merges the requested fields in; inherited text is never
     written back as an override, and `""` clears a single field.
   - Both default to the configured org; `level: "instance"` uses the Admin API.
+  - Field lengths are checked against ZITADEL's own limits in UTF-8 bytes (2,000 for
+    `title`, `preHeader` and `subject`; 4,000 for `greeting` and `buttonText`; 8,000 for
+    `footerText`; 40,000 for `text`), so an oversized field fails with a clear message.
 
 ## [2.0.0] - 2026-09-27
 

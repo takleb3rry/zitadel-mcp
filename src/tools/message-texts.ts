@@ -51,6 +51,32 @@ const MESSAGE_TYPES = [
 
 const FIELDS = ['title', 'preHeader', 'subject', 'greeting', 'text', 'buttonText', 'footerText'] as const;
 type Field = (typeof FIELDS)[number];
+
+/**
+ * Per-field limits from the `max_bytes` validation rules on Set*MessageTextRequest in
+ * zitadel/zitadel proto/zitadel/{management,admin}.proto. Checked in UTF-8 bytes, as ZITADEL
+ * does, so text with umlauts or other multi-byte characters fails here with a clear message
+ * instead of as a generic 400 from the API.
+ */
+const FIELD_MAX_BYTES: Record<Field, number> = {
+  title: 2000,
+  preHeader: 2000,
+  subject: 2000,
+  greeting: 4000,
+  text: 40000,
+  buttonText: 4000,
+  footerText: 8000,
+};
+
+function fieldSchema(field: Field) {
+  const max = FIELD_MAX_BYTES[field];
+  return z
+    .string()
+    .refine((s) => Buffer.byteLength(s, 'utf8') <= max, {
+      message: `${field} exceeds ZITADEL's limit of ${max} bytes (UTF-8).`,
+    })
+    .optional();
+}
 type MessageFields = Partial<Record<Field, string>>;
 
 interface MessageCustomText extends MessageFields {
@@ -172,19 +198,18 @@ const getMessageTextHandler: ToolHandler = async (params, ctx) => {
 };
 
 const setMessageTextHandler: ToolHandler = async (params, ctx) => {
-  const fieldSchema = z.string().max(40000).optional();
   const parsed = z
     .object({
       type: typeSchema,
       language: languageSchema,
       level: levelSchema,
-      title: fieldSchema,
-      preHeader: fieldSchema,
-      subject: fieldSchema,
-      greeting: fieldSchema,
-      text: fieldSchema,
-      buttonText: fieldSchema,
-      footerText: fieldSchema,
+      title: fieldSchema('title'),
+      preHeader: fieldSchema('preHeader'),
+      subject: fieldSchema('subject'),
+      greeting: fieldSchema('greeting'),
+      text: fieldSchema('text'),
+      buttonText: fieldSchema('buttonText'),
+      footerText: fieldSchema('footerText'),
     })
     .parse(params);
   const { type, language, level } = parsed;

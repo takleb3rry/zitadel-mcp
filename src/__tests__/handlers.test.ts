@@ -792,6 +792,24 @@ describe('message text handlers', () => {
       expect(result.content[0]!.text).toContain('subject  (cleared — inherits)');
     });
 
+    it('rejects a field over ZITADEL\'s byte limit, counting UTF-8 bytes', async () => {
+      // 1,001 characters but 2,002 bytes: under a character limit, over the 2,000-byte subject limit.
+      const subject = 'ä'.repeat(1001);
+      await expect(
+        MESSAGE_TEXT_HANDLERS['zitadel_set_message_text']!({ type: 'verifyemail', language: 'de', subject }, ctx)
+      ).rejects.toThrow(/subject exceeds ZITADEL's limit of 2000 bytes/);
+      expect((ctx.client.request as any).mock.calls.length).toBe(0);
+    });
+
+    it('accepts a field at exactly the byte limit', async () => {
+      (ctx.client.request as any)
+        .mockResolvedValueOnce({ customText: { isDefault: true } })
+        .mockResolvedValueOnce({});
+      const subject = 'ä'.repeat(1000); // 2,000 bytes
+      await MESSAGE_TEXT_HANDLERS['zitadel_set_message_text']!({ type: 'verifyemail', language: 'de', subject }, ctx);
+      expect(JSON.parse((ctx.client.request as any).mock.calls[1][1].body).subject).toBe(subject);
+    });
+
     it('rejects a call without any field', async () => {
       await expect(
         MESSAGE_TEXT_HANDLERS['zitadel_set_message_text']!({ type: 'verifyemail', language: 'de' }, ctx)
