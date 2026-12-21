@@ -4,7 +4,10 @@ All notable changes to `zitadel-mcp-server` are documented here. Format loosely 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-20
+
+Adds two tools for the notification e-mails ZITADEL sends, and clears every open security
+advisory in the dependency tree. No breaking changes.
 
 ### Added
 
@@ -20,6 +23,18 @@ All notable changes to `zitadel-mcp-server` are documented here. Format loosely 
   - Field lengths are checked against ZITADEL's own limits in UTF-8 bytes (2,000 for
     `title`, `preHeader` and `subject`; 4,000 for `greeting` and `buttonText`; 8,000 for
     `footerText`; 40,000 for `text`), so an oversized field fails with a clear message.
+
+### Security
+
+- Cleared all 34 open Dependabot alerts (2 critical, 11 high, 17 medium, 4 low):
+  - `zod` 3.25.76 → 4.6.7 (GHSA-mrhx-c7xc-m3w5, memory exhaustion while validating oversized
+    input). This one was reachable: zod validates every tool input.
+  - `@modelcontextprotocol/sdk` 1.26.0 → 1.32.3, and through it `hono`, `@hono/node-server`,
+    `body-parser`, `proxy-addr`, `cross-spawn`, `fast-uri`, `ip-address` and `qs`. Most of
+    these advisories are in the SDK's HTTP transports and client code, which this stdio server
+    does not load.
+  - Development only: `vitest` 4.1.12, `vite` 8.4.4, `source-map-js` 1.2.2.
+- Dependabot security updates are now grouped into one PR per run.
 
 ## [2.0.0] - 2026-09-27
 
