@@ -5,3 +5,9 @@ updates:
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 0
+    # Version updates are off (limit 0); security updates still open. Group them so a
+    # month's advisories arrive as one PR instead of one per package.
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
