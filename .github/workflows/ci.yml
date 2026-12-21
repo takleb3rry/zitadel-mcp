@@ -20,7 +20,8 @@ jobs:
         # rolldown build that imports `styleText` from node:util, which Node 18 lacks,
         # so the test runner cannot start. package.json declares engines >= 20.0.0
         # to match: every version this project claims to support is tested here.
-        node-version: [20, 22]
+        # Node 24 is the current LTS line.
+        node-version: [20, 22, 24]
 
     steps:
       - uses: actions/checkout@v4
